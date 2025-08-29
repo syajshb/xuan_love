@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萱萱的七夕限定版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #0a0a0a;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+            perspective: 1200px;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .heart-text {
+            position: relative;
+            width: 380px;
+            height: 380px;
+            transform-style: preserve-3d;
+            transform: rotateX(15deg) rotateY(5deg);
+        }
+        
+        .text-item {
+            position: absolute;
+            font-size: 18px;
+            color: #ff4d8d;
+            font-weight: bold;
+            text-shadow: 
+                0 0 15px rgba(255, 77, 141, 0.95),
+                0 0 30px rgba(255, 77, 141, 0.8),
+                0 0 50px rgba(255, 77, 141, 0.6);
+            white-space: nowrap;
+            transform-origin: center;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            opacity: 0.95;
+            z-index: 2;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+        }
+        
+        /* 吴怡萱特殊样式 */
+        .text-item.wuyixuan {
+            color: #ff7eb5;
+            text-shadow: 
+                0 0 20px rgba(255, 126, 181, 0.98),
+                0 0 40px rgba(255, 126, 181, 0.85),
+                0 0 65px rgba(255, 126, 181, 0.7);
+            font-size: 22px;
+            font-weight: 800;
+        }
+        
+        .title {
+            position: absolute;
+            top: 8%;
+            width: 100%;
+            text-align: center;
+            color: #ff7eb5;
+            font-size: 32px;
+            text-shadow: 
+                0 0 15px rgba(255, 126, 181, 0.9),
+                0 0 30px rgba(255, 126, 181, 0.7);
+            z-index: 10;
+            letter-spacing: 3px;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+        
+        .outer-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 500px;
+            height: 500px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at center, 
+                rgba(255, 77, 141, 0.15) 0%, 
+                transparent 70%);
+            filter: blur(40px);
+            z-index: 0;
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255, 126, 181, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: particle-float 15s linear infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+        }
+        
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .heart-text {
+                transform: scale(0.75) rotateX(15deg) rotateY(5deg);
+            }
+            
+            .title {
+                font-size: 26px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .heart-text {
+                transform: scale(0.6) rotateX(15deg) rotateY(5deg);
+            }
+            
+            .title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">萱萱的七夕限定版</h1>
+        
+        <div class="heart-text">
+            <div class="outer-glow"></div>
+            <div id="textContainer"></div>
+        </div>
+        
+        <div class="particles" id="particlesContainer"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textContainer = document.getElementById('textContainer');
+            const particlesContainer = document.getElementById('particlesContainer');
+            
+            // 文字内容
+            const texts = [
+                "吴怡萱",       // 中文 - 唯一出现的吴怡萱
+                "Love",         // 英文
+                "愛",           // 日文
+                "사랑",         // 韩文
+                "Любовь",       // 俄文
+                "Tình yêu",     // 越南文
+                "Liebe",        // 德文
+                "Amour",        // 法文
+                "Amor",         // 西班牙文
+                "Amore",        // 意大利文
+                "รัก",          // 泰文
+                "사랑해",       // 韩文(另一种表达)
+                "Любовь",       // 俄文
+                "愛",           // 粤语
+                "אהבה",         // 希伯来文
+                "Amor",         // 葡萄牙文
+                "Любов",        // 保加利亚文
+                "Liefde",       // 荷兰文
+                "Кохання",      // 乌克兰文
+                "Kärlek",       // 瑞典文
+                "Rakastus",     // 芬兰文
+                "Cinta"         // 印尼文
+            ];
+            
+            // 创建文字元素
+            const textElements = [];
+            const totalTexts = texts.length;
+            
+            for (let i = 0; i < totalTexts; i++) {
+                const textItem = document.createElement('div');
+                textItem.className = 'text-item';
+                if (texts[i] === "吴怡萱") {
+                    textItem.classList.add('wuyixuan');
+                }
+                textItem.textContent = texts[i];
+                textItem.dataset.index = i;
+                textContainer.appendChild(textItem);
+                textElements.push(textItem);
+            }
+            
+            // 创建背景粒子
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 6 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 15}s`;
+                particle.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                
+                particlesContainer.appendChild(particle);
+            }
+            
+            // 爱心路径参数
+            const heartPoints = [];
+            const numPoints = 600; // 增加点数使路径更平滑
+            const scale = 190;
+            
+            // 生成爱心路径点
+            for (let i = 0; i < numPoints; i++) {
+                const t = (i / numPoints) * Math.PI * 2;
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                
+                // Z轴变化增强3D感
+                const z = Math.sin(t * 1.2) * 40;
+                
+                heartPoints.push({
+                    x: x * scale / 16,
+                    y: y * scale / 16,
+                    z: z
+                });
+            }
+            
+            // 动画参数
+            let animationId = null;
+            let globalTime = 0;
+            const speed = 0.0008; // 更慢的速度
+            
+            // 初始化文字位置
+            textElements.forEach((text, index) => {
+                const pointIndex = Math.floor(index * numPoints / totalTexts);
+                const point = heartPoints[pointIndex];
+                updateTextPosition(text, point, index);
+            });
+            
+            // 更新文字位置函数
+            function updateTextPosition(text, point, index) {
+                const centerX = 190;
+                const centerY = 190;
+                
+                // 平滑的Z轴偏移
+                const zOffset = point.z;
+                
+                // 应用3D变换
+                text.style.transform = `translate3d(${centerX + point.x}px, ${centerY + point.y}px, ${zOffset}px)`;
+                
+                // 根据深度调整透明度
+                const opacity = 0.9 + Math.abs(zOffset) / 100;
+                text.style.opacity = Math.min(1, opacity);
+                
+                // 根据深度调整颜色强度
+                const colorIntensity = 0.8 + Math.abs(zOffset) / 120;
+                if (text.classList.contains('wuyixuan')) {
+                    text.style.color = `rgba(255, 126, 181, ${colorIntensity})`;
+                } else {
+                    text.style.color = `rgba(255, 77, 141, ${colorIntensity})`;
+                }
+            }
+            
+            // 平滑动画函数
+            function animate() {
+                globalTime += speed;
+                
+                textElements.forEach((text, index) => {
+                    // 计算每个文字在爱心路径上的位置
+                    const offset = (globalTime + index / totalTexts) % 1;
+                    const pointIndex = Math.floor(offset * numPoints);
+                    
+                    // 使用线性插值使运动更平滑
+                    const nextPointIndex = (pointIndex + 1) % numPoints;
+                    const point = heartPoints[pointIndex];
+                    const nextPoint = heartPoints[nextPointIndex];
+                    
+                    // 计算插值权重
+                    const fractionalIndex = offset * numPoints - pointIndex;
+                    
+                    // 插值计算
+                    const x = point.x + (nextPoint.x - point.x) * fractionalIndex;
+                    const y = point.y + (nextPoint.y - point.y) * fractionalIndex;
+                    const z = point.z + (nextPoint.z - point.z) * fractionalIndex;
+                    
+                    // 更新文字位置
+                    updateTextPosition(text, {x, y, z}, index);
+                });
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // 启动动画
+            animate();
+            
+            // 鼠标悬停效果
+            if (matchMedia('(hover: hover)').matches) {
+                textElements.forEach(item => {
+                    item.addEventListener('mouseenter', function() {
+                        this.style.textShadow = this.classList.contains('wuyixuan') 
+                            ? '0 0 25px rgba(255, 126, 181, 0.98), 0 0 50px rgba(255, 126, 181, 0.9), 0 0 80px rgba(255, 126, 181, 0.8)'
+                            : '0 0 20px rgba(255, 77, 141, 0.98), 0 0 40px rgba(255, 77, 141, 0.9), 0 0 65px rgba(255, 77, 141, 0.7)';
+                        
+                        this.style.zIndex = '10';
+                        this.style.transform += ' scale(1.2)';
+                    });
+                    
+                    item.addEventListener('mouseleave', function() {
+                        if (this.classList.contains('wuyixuan')) {
+                            this.style.textShadow = '0 0 20px rgba(255, 126, 181, 0.98), 0 0 40px rgba(255, 126, 181, 0.85), 0 0 65px rgba(255, 126, 181, 0.7)';
+                        } else {
+                            this.style.textShadow = '0 0 15px rgba(255, 77, 141, 0.95), 0 0 30px rgba(255, 77, 141, 0.8), 0 0 50px rgba(255, 77, 141, 0.6)';
+                        }
+                        
+                        this.style.zIndex = '2';
+                        this.style.transform = this.style.transform.replace(' scale(1.2)', '');
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
